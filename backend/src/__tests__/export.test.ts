@@ -31,11 +31,13 @@ vi.mock('../db', () => ({
 }))
 
 vi.mock('archiver', () => ({
-  default: vi.fn(() => ({
-    pipe: vi.fn(),
-    file: vi.fn(),
-    finalize: vi.fn().mockResolvedValue(undefined),
-  })),
+  ZipArchive: vi.fn(function () {
+    return {
+      pipe: vi.fn(),
+      file: vi.fn(),
+      finalize: vi.fn().mockResolvedValue(undefined),
+    }
+  }),
 }))
 
 import { streamArchiveZip } from '../archive/export.service'
