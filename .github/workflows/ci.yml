@@ -59,6 +59,18 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Typecheck and mocked unit tests miss ESM load errors (missing export, CommonJS build): load the real bundle.
+      # Every static import is linked before any code runs, so reaching config's env check proves the bundle loads.
+      # shortcut: modules behind a dynamic import() (imapflow) are not loaded; add them here if one breaks at runtime
+      - name: Smoke test — built bundle loads
+        run: |
+          out=$(timeout 30 node dist/index.js 2>&1 || true)
+          if ! grep -q 'Missing required environment variable' <<<"$out"; then
+            echo "::error::dist/index.js did not reach the config check"
+            echo "$out"
+            exit 1
+          fi
+
       - name: Upload coverage
         uses: codecov/codecov-action@v7
         with:
@@ -70,6 +82,26 @@ jobs:
         with:
           name: coverage-backend
           path: backend/coverage/lcov.info
+
+  docker:
+    name: Docker — image builds and backend loads
+    # Dependency bumps: also checks the production image (alpine/musl, --omit=dev deps) the release ships
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t nid:ci .
+
+      - name: Smoke test — backend loads in the image
+        run: |
+          out=$(timeout 30 docker run --rm nid:ci node dist/index.js 2>&1 || true)
+          if ! grep -q 'Missing required environment variable' <<<"$out"; then
+            echo "::error::dist/index.js did not reach the config check in the image"
+            echo "$out"
+            exit 1
+          fi
 
   backend-imap:
     name: Backend — IMAP integration (Dovecot + PostgreSQL)
