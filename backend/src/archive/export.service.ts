@@ -1,4 +1,4 @@
-import archiver from 'archiver'
+import { ZipArchive } from 'archiver'
 import fs from 'node:fs'
 import { getDb } from '../db'
 import { createLogger } from '../logger'
@@ -58,7 +58,7 @@ export async function streamArchiveZip(
 
   const mailMap = groupByMail(mails)
 
-  const zip = archiver('zip', { zlib: { level: 6 } })
+  const zip = new ZipArchive({ zlib: { level: 6 } })
   zip.pipe(outputStream)
 
   let attachmentCount = 0
