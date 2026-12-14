@@ -28,7 +28,7 @@
     "@fastify/rate-limit": "^10.3.0",
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",
-    "@simplewebauthn/server": "^14.1.0",
+    "@simplewebauthn/server": "^14.2.0",
     "archiver": "^8.0.0",
     "arctic": "^3.7.0",
     "bcrypt": "^6.0.0",
