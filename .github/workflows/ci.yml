@@ -273,7 +273,7 @@ jobs:
           path: frontend/coverage
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       # The quality gate is decorated on the PR without the issue list; print it here so it is readable from the logs
