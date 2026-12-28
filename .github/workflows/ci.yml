@@ -7,6 +7,13 @@ on:
     branches: [main, develop]
     types: [opened, synchronize, reopened]
 
+# One run per branch/PR: a burst of merges on develop (weekly Dependabot) otherwise starts
+# parallel SonarCloud analyses that the server processes out of order and marks as failed.
+# main keeps every run (releases).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   commits:
     name: Commits — Conventional Commits
